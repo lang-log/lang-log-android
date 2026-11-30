@@ -1,30 +1,22 @@
 package com.langlog.app
 
-import android.content.res.AssetManager
 import android.webkit.WebResourceResponse
 import androidx.webkit.WebViewAssetLoader
-import java.io.IOException
+import java.io.ByteArrayInputStream
 
-// Serves assets/site/<path>, as a static web host does: a folder address ("", "family/")
-// gets its index.html, and each file its media type.
-class SitePathHandler(private val assets: AssetManager) : WebViewAssetLoader.PathHandler {
+// Serves the site's files from the pack, as a static web host does: a folder address
+// ("", "family/") gets its index.html, and each file its media type.
+class SitePathHandler(private val pack: SitePack) : WebViewAssetLoader.PathHandler {
     override fun handle(path: String): WebResourceResponse? {
         val file = if (path.isEmpty() || path.endsWith("/")) "${path}index.html" else path
-        if (file.split('/').any { it == ".." }) return null
-        return try {
-            val stream = assets.open("$SITE/$file")
-            WebResourceResponse(mediaType(file), null, stream)
-        } catch (e: IOException) {
-            null
-        }
+        val data = pack.get(file) ?: return null
+        return WebResourceResponse(mediaType(file), null, ByteArrayInputStream(data))
     }
 
     private fun mediaType(file: String): String =
         TYPES[file.substringAfterLast('.', "").lowercase()] ?: "application/octet-stream"
 
     companion object {
-        // The folder under assets/ the workflow unpacks the site into.
-        const val SITE = "site"
         private val TYPES = mapOf(
             "html" to "text/html",
             "css" to "text/css",
