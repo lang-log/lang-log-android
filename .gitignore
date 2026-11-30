@@ -1,0 +1,6 @@
+# Written by the build (research-aide .github/workflows/mobile-apps.yml) from the site.
+/app/src/main/assets/site/
+/build/
+/app/build/
+/.gradle/
+/local.properties
