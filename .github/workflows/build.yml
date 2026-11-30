@@ -1,0 +1,26 @@
+# Build and lint the app on every pull request, without the site's pages (the site's apps.yml
+# builds it with them, through research-aide .github/workflows/mobile-apps.yml).
+name: build
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      # The app repository keeps no Gradle wrapper; .gradle-version there names the version.
+      - id: gradle
+        run: echo "version=$(cat .gradle-version)" >> "$GITHUB_OUTPUT"
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: ${{ steps.gradle.outputs.version }}
+      - run: gradle --no-daemon lint assembleDebug
