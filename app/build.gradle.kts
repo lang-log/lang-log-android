@@ -16,8 +16,9 @@ android {
     }
 
     androidResources {
-        // Ship every file of the site. The default pattern leaves out folders starting with "_".
-        ignoreAssetsPattern = "!.git:!.DS_Store"
+        // SitePack reads the pack at any offset, which needs it stored uncompressed in the APK
+        // (its files are compressed inside it).
+        noCompress += "pack"
     }
 
     compileOptions {

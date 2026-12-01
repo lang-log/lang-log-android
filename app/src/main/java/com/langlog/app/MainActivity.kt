@@ -9,7 +9,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.webkit.WebViewAssetLoader
 
-// Shows the site's pages that the build put into assets/site/ (research-aide
+// Shows the site's pages that the build put into assets/site.pack (research-aide
 // .github/workflows/mobile-apps.yml). They are served from WebViewAssetLoader's https host, so
 // the pages' relative links, fetches, localStorage and Content-Security-Policy work as on the web.
 class MainActivity : Activity() {
@@ -18,7 +18,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val loader = WebViewAssetLoader.Builder()
-            .addPathHandler("/", SitePathHandler(assets))
+            .addPathHandler("/", SitePathHandler(SitePack(assets)))
             .build()
         web = WebView(this)
         web.settings.javaScriptEnabled = true
